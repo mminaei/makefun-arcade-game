@@ -4,6 +4,7 @@ import { createAudio } from './audio.js';
 import { createInput } from './input.js';
 import { createPlayer, distanceToCore, makeBurst, makeBullet, makePearl, spawnEnemy, steerEnemy } from './entities.js';
 import { createRandom } from './random.js';
+import { artSettled } from './art.js';
 import { drawScene } from './render.js';
 import { applyShot, shotNameFromUrl } from './shots.js';
 import { planWave, waveBanner } from './waves.js';
@@ -130,7 +131,9 @@ function frame(now) {
 if (shot.name) {
   applyShot(state, shot.name, shot.seed);
   drawScene(ctx, state);
-  requestAnimationFrame(() => { drawScene(ctx, state); window.__shotReady = true; });
+  // Wait until the painted art has loaded or failed before the final
+  // paint, so a screenshot shows the backdrop rather than the fallback.
+  artSettled().then(() => requestAnimationFrame(() => { drawScene(ctx, state); window.__shotReady = true; }));
 } else {
   requestAnimationFrame(frame);
 }

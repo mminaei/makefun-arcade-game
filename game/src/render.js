@@ -1,5 +1,6 @@
 // All drawing: arena, core, danger ring, sprites, HUD and overlays.
 import { ARENA, CORE_RADIUS, DANGER_RADIUS, COLORS, ENEMY_KINDS } from './config.js';
+import { seaBackdropImage, titleArtImage } from './art.js';
 
 function circle(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
 function text(ctx, value, x, y, size, color, align = 'left', bold = true) {
@@ -9,6 +10,22 @@ function text(ctx, value, x, y, size, color, align = 'left', bold = true) {
 
 export function drawScene(ctx, state) {
   ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, ARENA.width, ARENA.height);
+  // Painted backdrops over the flat fill: the title art behind the title
+  // and game-over screens, the sea backdrop behind the arena. Until an
+  // image has loaded (or if it fails) the flat fill alone shows.
+  const onOverlayScreen = state.mode === 'title' || state.mode === 'gameover';
+  const titleArt = onOverlayScreen ? titleArtImage() : null;
+  if (titleArt) {
+    ctx.drawImage(titleArt, 0, 0, ARENA.width, ARENA.height);
+  } else {
+    const sea = seaBackdropImage();
+    if (sea) {
+      // Dimmed so entities, pearls and the danger ring stay readable.
+      ctx.save(); ctx.globalAlpha = 0.55;
+      ctx.drawImage(sea, 0, 0, ARENA.width, ARENA.height);
+      ctx.restore();
+    }
+  }
   // Tide rings around the core give the arena its signature look.
   for (let i = 5; i >= 1; i--) {
     ctx.beginPath(); ctx.arc(ARENA.coreX, ARENA.coreY, CORE_RADIUS + i * 34 + Math.sin(state.elapsed / 600) * 4, 0, Math.PI * 2);
